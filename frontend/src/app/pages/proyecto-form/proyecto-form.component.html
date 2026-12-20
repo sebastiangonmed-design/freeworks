@@ -1,1 +1,73 @@
-<p>proyecto-form works!</p>
+<h2 class="titulo-pagina">Nuevo proyecto</h2>
+
+<form class="tarjeta" (ngSubmit)="guardar()">
+  <div class="form-grid">
+    <div class="campo">
+      <label>Nombre del proyecto *</label>
+      <input name="nombre" [(ngModel)]="proyecto.nombre" />
+    </div>
+    <div class="campo">
+      <label>Cliente *</label>
+      <select name="cliente" [(ngModel)]="proyecto.cliente">
+        <option [ngValue]="0" disabled>Selecciona un cliente</option>
+        @for (c of clientes; track c.id) {
+          <option [ngValue]="c.id">{{ c.nombre }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-secundario" (click)="mostrarNuevoCliente = !mostrarNuevoCliente">
+        + Nuevo cliente
+      </button>
+    </div>
+    <div class="campo">
+      <label>Prioridad</label>
+      <select name="prioridad" [(ngModel)]="proyecto.prioridad">
+        @for (p of prioridades; track p.valor) {
+          <option [ngValue]="p.valor">{{ p.etiqueta }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label>Estado inicial</label>
+      <select name="estado" [(ngModel)]="proyecto.estado">
+        @for (e of estados; track e.valor) {
+          <option [ngValue]="e.valor">{{ e.etiqueta }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label>Fecha de inicio</label>
+      <input type="date" name="inicio" [(ngModel)]="proyecto.fecha_inicio" />
+    </div>
+    <div class="campo">
+      <label>Fecha límite *</label>
+      <input type="date" name="limite" [(ngModel)]="proyecto.fecha_limite" />
+    </div>
+    <div class="campo ancho-completo">
+      <label>Descripción</label>
+      <textarea name="descripcion" [(ngModel)]="proyecto.descripcion"></textarea>
+    </div>
+  </div>
+
+  @if (mostrarNuevoCliente) {
+    <div class="caja-secundaria">
+      <h3>Nuevo cliente</h3>
+      <div class="form-grid">
+        <div class="campo"><label>Nombre *</label><input name="cliNombre" [(ngModel)]="nuevoCliente.nombre" /></div>
+        <div class="campo"><label>Correo</label><input type="email" name="cliEmail" [(ngModel)]="nuevoCliente.email" /></div>
+        <div class="campo"><label>Empresa</label><input name="cliEmpresa" [(ngModel)]="nuevoCliente.empresa" /></div>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn" (click)="crearCliente()">Guardar cliente</button>
+      </div>
+    </div>
+  }
+
+  @if (error) {
+    <div class="alerta mt">{{ error }}</div>
+  }
+
+  <div class="acciones">
+    <button class="btn" type="submit">Guardar proyecto</button>
+    <a class="btn btn-secundario" routerLink="/proyectos">Cancelar</a>
+  </div>
+</form>

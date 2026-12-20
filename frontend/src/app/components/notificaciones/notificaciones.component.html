@@ -1,1 +1,22 @@
-<p>notificaciones works!</p>
+<div class="notif">
+  <button class="btn btn-secundario" (click)="alternar()">
+    Notificaciones
+    @if (avisos.length) {
+      <span class="notif-contador">{{ avisos.length }}</span>
+    }
+  </button>
+
+  @if (abierto) {
+    <div class="notif-panel">
+      <h3>Entregas atrasadas</h3>
+      @for (a of avisos; track $index) {
+        <a class="notif-item" [routerLink]="['/proyectos', a.proyecto_id]" (click)="abierto = false">
+          <span class="badge estado-ATRASADO">{{ a.tipo === 'proyecto' ? 'Proyecto' : 'Entregable' }}</span>
+          <p>{{ a.mensaje }}</p>
+        </a>
+      } @empty {
+        <p class="vacio">Sin atrasos. Todo al día.</p>
+      }
+    </div>
+  }
+</div>
