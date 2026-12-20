@@ -1,0 +1,25 @@
+
+services:
+  backend:
+    build: ./backend
+    container_name: freeworks-backend
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: "cambia-esta-clave-en-produccion"
+      DJANGO_ALLOWED_HOSTS: "*"
+      SQLITE_PATH: /app/data/db.sqlite3
+    volumes:
+      - backend_data:/app/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: freeworks-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  backend_data:
