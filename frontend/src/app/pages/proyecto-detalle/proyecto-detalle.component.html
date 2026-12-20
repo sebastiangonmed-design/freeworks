@@ -1,1 +1,115 @@
-<p>proyecto-detalle works!</p>
+@if (proyecto) {
+  <a routerLink="/proyectos" class="texto-suave">← Volver a proyectos</a>
+
+  <section class="tarjeta detalle-cabecera mt">
+    <div>
+      <div class="etiquetas">
+        <span class="badge estado-{{ proyecto.estado }}">{{ proyecto.estado_display }}</span>
+        <span class="badge prioridad-{{ proyecto.prioridad }}">Prioridad {{ proyecto.prioridad_display }}</span>
+      </div>
+      <h2>{{ proyecto.nombre }}</h2>
+      <p class="texto-suave">
+        Cliente: <strong>{{ proyecto.cliente_nombre }}</strong> ·
+        Inicio {{ proyecto.fecha_inicio | date: 'dd-MM-yyyy' }} ·
+        Fecha límite {{ proyecto.fecha_limite | date: 'dd-MM-yyyy' }}
+      </p>
+      <p>{{ proyecto.descripcion }}</p>
+    </div>
+    <div class="campo campo-estado">
+      <label for="estado">Cambiar estado</label>
+      <select id="estado" [ngModel]="proyecto.estado" (ngModelChange)="cambiarEstado($event)">
+        @for (e of estados; track e.valor) {
+          <option [value]="e.valor">{{ e.etiqueta }}</option>
+        }
+      </select>
+      <button class="btn btn-peligro" (click)="eliminar()">Eliminar proyecto</button>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Progreso: {{ proyecto.progreso }}% entregado</h3>
+    <div class="progreso progreso-grande">
+      <div class="progreso-relleno" [style.width.%]="proyecto.progreso"></div>
+    </div>
+    <p class="texto-suave">{{ entregados }} de {{ proyecto.entregables?.length }} entregables completados</p>
+  </section>
+
+  <div class="dos-columnas">
+    <section class="tarjeta">
+      <h3>Entregables</h3>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th>Listo</th><th>Entregable</th><th>Fecha</th><th>Archivo</th></tr>
+          </thead>
+          <tbody>
+            @for (e of proyecto.entregables; track e.id) {
+              <tr>
+                <td><input type="checkbox" [checked]="e.entregado" (change)="alternarEntregado(e)" /></td>
+                <td>
+                  <span [class.entregado]="e.entregado">{{ e.titulo }}</span>
+                  @if (e.esta_atrasado) {
+                    <span class="badge estado-ATRASADO">Atrasado</span>
+                  }
+                  <div class="texto-suave">{{ e.descripcion }}</div>
+                </td>
+                <td>{{ e.fecha_entrega | date: 'dd-MM-yyyy' }}</td>
+                <td class="texto-suave">{{ e.archivo_simulado || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="vacio">Aún no hay entregables.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mt">Agregar entregable</h3>
+      <form class="form-grid" (ngSubmit)="agregarEntregable(archivo)">
+        <div class="campo">
+          <label>Título *</label>
+          <input name="titulo" [(ngModel)]="nuevoEntregable.titulo" />
+        </div>
+        <div class="campo">
+          <label>Fecha de entrega *</label>
+          <input type="date" name="fecha" [(ngModel)]="nuevoEntregable.fecha_entrega" />
+        </div>
+        <div class="campo ancho-completo">
+          <label>Descripción</label>
+          <textarea name="descripcion" [(ngModel)]="nuevoEntregable.descripcion"></textarea>
+        </div>
+        <div class="campo">
+          <label>Archivo (simulado)</label>
+          <input #archivo type="file" (change)="simularArchivo($event)" />
+          <span class="texto-suave">Se guarda solo el nombre: {{ nuevoEntregable.archivo_simulado || 'ninguno' }}</span>
+        </div>
+        <div class="acciones">
+          <button class="btn" type="submit">Agregar entregable</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h3>Comentarios del cliente</h3>
+      <form class="form-columna" (ngSubmit)="agregarComentario()">
+        <input name="autor" placeholder="Autor" [(ngModel)]="nuevoComentario.autor" />
+        <textarea name="texto" placeholder="Escribe el comentario..." [(ngModel)]="nuevoComentario.texto"></textarea>
+        <button class="btn" type="submit">Registrar comentario</button>
+      </form>
+      @for (c of proyecto.comentarios; track c.id) {
+        <div class="comentario">
+          <strong>{{ c.autor }}</strong>
+          <span class="texto-suave"> · {{ c.fecha | date: 'dd-MM-yyyy HH:mm' }}</span>
+          <p>{{ c.texto }}</p>
+        </div>
+      } @empty {
+        <p class="vacio">Sin comentarios todavía.</p>
+      }
+    </section>
+  </div>
+
+  @if (mensaje) {
+    <div class="toast">{{ mensaje }}</div>
+  }
+} @else {
+  <p class="vacio">Cargando proyecto...</p>
+}
